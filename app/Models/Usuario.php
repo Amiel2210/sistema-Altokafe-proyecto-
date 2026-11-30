@@ -2,30 +2,38 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class Usuario extends Authenticatable
 {
+    use HasApiTokens, Notifiable;
+
     protected $table = 'usuarios';
+
     protected $primaryKey = 'id_usuario';
+
     public $timestamps = false;
 
-    protected $fillable = ['nombre', 'email', 'password', 'rol', 'activo'];
-    protected $hidden = ['password'];
-
-    protected $casts = [
-        'activo' => 'boolean',
-        'password' => 'hashed',
+    protected $fillable = [
+        'nombre',
+        'email',
+        'password',
+        'rol',
+        'activo',
     ];
 
-    public function movimientos(): HasMany
-    {
-        return $this->hasMany(Movimiento::class, 'id_usuario', 'id_usuario');
-    }
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
 
-    public function configuracionesStock(): HasMany
+    protected function casts(): array
     {
-        return $this->hasMany(ControlStock::class, 'id_usuario_configura', 'id_usuario');
+        return [
+            'password' => 'hashed',
+            'activo'   => 'boolean',
+        ];
     }
 }

@@ -24,7 +24,7 @@ class LoteApiController extends Controller
 
     public function store(StoreLoteRequest $request): JsonResponse
     {
-        $datos = $request->validated();
+        $datos['usuario_id'] = $request->user()->id;
         $estadoCatacion = false;
 
         // R7, R8, R10: Solo se marca catado si hay catador certificado y puntaje
