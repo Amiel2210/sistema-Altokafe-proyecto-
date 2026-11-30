@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Usuario extends Model
+class Usuario extends Authenticatable
 {
     protected $table = 'usuarios';
     protected $primaryKey = 'id_usuario';
@@ -16,6 +16,7 @@ class Usuario extends Model
 
     protected $casts = [
         'activo' => 'boolean',
+        'password' => 'hashed',
     ];
 
     public function movimientos(): HasMany

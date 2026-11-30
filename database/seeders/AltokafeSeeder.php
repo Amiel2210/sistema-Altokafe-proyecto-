@@ -13,33 +13,57 @@ use App\Models\RegistroLote;
 use App\Models\TipoMovimiento;
 use App\Models\Usuario;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
+
 
 class AltokafeSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Usuarios (R1, R2, R3)
+        // 1. Usuarios (R1, R2, R3) - El cast 'hashed' encripta password123 automáticamente
         $admin = Usuario::create([
-            'nombre' => 'Carlos Quispe',
+            'nombre' => 'Miriam Lopez',
             'email' => 'admin@altokafe.pe',
-            'password' => Hash::make('password123'),
+            'password' => 'miriam123',
             'rol' => 'Admin',
             'activo' => true,
         ]);
 
         $tostador = Usuario::create([
-            'nombre' => 'Lucía Mendoza',
+            'nombre' => 'Zahira Alvarinio',
             'email' => 'tostador@altokafe.pe',
-            'password' => Hash::make('password123'),
+            'password' => 'zahira123',
             'rol' => 'Tostador',
             'activo' => true,
         ]);
 
         $barista = Usuario::create([
-            'nombre' => 'Diego Condori',
+            'nombre' => 'Elart Tecsi',
             'email' => 'barista@altokafe.pe',
-            'password' => Hash::make('password123'),
+            'password' => 'elart123',
+            'rol' => 'Barista',
+            'activo' => true,
+        ]);
+
+        Usuario::create([
+            'nombre' => 'Ex Empleado',
+            'email' => 'inactivo@altokafe.pe',
+            'password' => 'password123',
+            'rol' => 'Barista',
+            'activo' => false, //  Bloqueado para login
+        ]);
+
+        $tostador = Usuario::create([
+            'nombre' => 'Zahira Alvarinio',
+            'email' => 'tostador@altokafe.pe',
+            'password' => 'zahira123',
+            'rol' => 'Tostador',
+            'activo' => true,
+        ]);
+
+        $barista = Usuario::create([
+            'nombre' => 'Elart Tecsi',
+            'email' => 'barista@altokafe.pe',
+            'password' => 'elart123',
             'rol' => 'Barista',
             'activo' => true,
         ]);
