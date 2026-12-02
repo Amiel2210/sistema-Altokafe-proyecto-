@@ -10,16 +10,37 @@ Route::middleware('guest')->group(function () {
 
 // 2. Rutas privadas (exigen haber iniciado sesión)
 Route::middleware('auth')->group(function () {
-    // Al entrar a la raíz (http://127.0.0.1:8000/), redirige al inventario
-    Route::redirect('/', '/inventario');
 
-    // Tus 3 pantallas actuales + la nueva de movimientos
-    Route::livewire('/inventario', 'pages::inventario.listado')->name('inventario.index');
-    Route::livewire('/lotes', 'pages::lotes.listado')->name('lotes.index');
-    Route::livewire('/proveedores', 'pages::proveedores.listado')->name('proveedores.index');
-    Route::livewire('/movimientos', 'pages::movimientos.kardex')->name('movimientos.index');
+    // Redirección inteligente según el rol del usuario
+    Route::get('/', function () {
+        $rol = Auth::user()->rol;
 
-    // Ruta para cerrar sesión de forma segura
+        return match ($rol) {
+            'Admin'    => redirect()->route('inventario.index'),
+            'Tostador' => redirect()->route('lotes.index'),
+            'Barista'  => redirect()->route('catalogo.index'),
+            default    => abort(403),
+        };
+    })->name('home');
+
+    // SOLO ADMIN: Control total de almacén, inventario, kardex y proveedores
+    Route::middleware('can:es-admin')->group(function () {
+        Route::livewire('/inventario', 'pages::inventario.listado')->name('inventario.index');
+        Route::livewire('/movimientos', 'pages::movimientos.kardex')->name('movimientos.index');
+        Route::livewire('/proveedores', 'pages::proveedores.listado')->name('proveedores.index');
+    });
+
+    // ADMIN Y TOSTADOR: Tostaduría, lotes y control de mermas de tueste
+    Route::middleware('can:acceso-tostador')->group(function () {
+        Route::livewire('/lotes', 'pages::lotes.listado')->name('lotes.index');
+    });
+
+    // ADMIN Y BARISTA: Catálogo de especialidad, procedencia, notas de cata y stock disponible
+    Route::middleware('can:acceso-barista')->group(function () {
+        Route::livewire('/catalogo', 'pages::catalogo.catalogo')->name('catalogo.index');
+    });
+
+    // Cerrar sesión
     Route::post('/logout', function () {
         Auth::logout();
         session()->invalidate();

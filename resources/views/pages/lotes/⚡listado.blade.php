@@ -3,6 +3,7 @@
 use App\Models\Catador;
 use App\Models\Proveedor;
 use App\Models\RegistroLote;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -36,6 +37,8 @@ new class extends Component {
 
     public function guardarLote(): void
     {
+        Gate::authorize('gestionar-lotes');
+
         $this->validate([
             'codigo_lote' => 'required|string|max:50|unique:registro_lotes,codigo_lote',
             'id_proveedor' => 'required|exists:proveedores,id_proveedor',
@@ -78,69 +81,71 @@ new class extends Component {
 ?>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    {{-- Panel Izquierdo: Formulario de Registro --}}
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 h-fit">
-        <h2 class="text-lg font-bold text-stone-800 mb-4">Registrar Lote de Especialidad</h2>
+    {{-- Panel Izquierdo: Formulario de Registro (Solo Admin y Tostador) --}}
+    @can('gestionar-lotes')
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 h-fit">
+            <h2 class="text-lg font-bold text-stone-800 mb-4">Registrar Lote de Especialidad</h2>
 
-        @if ($mensaje)
-            <div class="mb-4 p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm border border-emerald-200">
-                {{ $mensaje }}
-            </div>
-        @endif
+            @if ($mensaje)
+                <div class="mb-4 p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm border border-emerald-200">
+                    {{ $mensaje }}
+                </div>
+            @endif
 
-        <form wire:submit="guardarLote" class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium mb-1">Código de Lote (Único) *</label>
-                <input type="text" wire:model="codigo_lote" placeholder="Ej. CAF-2026-003"
-                       class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
-                @error('codigo_lote') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium mb-1">Proveedor / Finca *</label>
-                <select wire:model="id_proveedor" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
-                    <option value="">-- Seleccionar finca --</option>
-                    @foreach ($this->proveedores as $prov)
-                        <option value="{{ $prov->id_proveedor }}">{{ $prov->nombre_finca }}</option>
-                    @endforeach
-                </select>
-                @error('id_proveedor') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
+            <form wire:submit="guardarLote" class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium mb-1">Catador Q Grader</label>
-                    <select wire:model="id_catador" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
-                        <option value="">Sin evaluar</option>
-                        @foreach ($this->catadores as $cat)
-                            <option value="{{ $cat->id_catador }}">{{ $cat->nombre }} {{ $cat->apellido }}</option>
+                    <label class="block text-sm font-medium mb-1">Código de Lote (Único) *</label>
+                    <input type="text" wire:model="codigo_lote" placeholder="Ej. CAF-2026-003"
+                           class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                    @error('codigo_lote') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-1">Proveedor / Finca *</label>
+                    <select wire:model="id_proveedor" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                        <option value="">-- Seleccionar finca --</option>
+                        @foreach ($this->proveedores as $prov)
+                            <option value="{{ $prov->id_proveedor }}">{{ $prov->nombre_finca }}</option>
                         @endforeach
                     </select>
-                    @error('id_catador') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                    @error('id_proveedor') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Catador Q Grader</label>
+                        <select wire:model="id_catador" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                            <option value="">Sin evaluar</option>
+                            @foreach ($this->catadores as $cat)
+                                <option value="{{ $cat->id_catador }}">{{ $cat->nombre }} {{ $cat->apellido }}</option>
+                            @endforeach
+                        </select>
+                        @error('id_catador') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Puntaje SCA</label>
+                        <input type="number" step="0.25" wire:model="puntaje" placeholder="Ej. 85.50"
+                               class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                        @error('puntaje') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium mb-1">Puntaje SCA</label>
-                    <input type="number" step="0.25" wire:model="puntaje" placeholder="Ej. 85.50"
-                           class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
-                    @error('puntaje') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                    <label class="block text-sm font-medium mb-1">Notas de Catación / Estado (Pergamino o Pilado)</label>
+                    <textarea wire:model="observaciones" rows="3" placeholder="Ej. Caturra Lavado (Pergamino). Notas a chocolate y frutos rojos."
+                              class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"></textarea>
                 </div>
-            </div>
 
-            <div>
-                <label class="block text-sm font-medium mb-1">Notas de Catación / Estado (Pergamino o Pilado)</label>
-                <textarea wire:model="observaciones" rows="3" placeholder="Ej. Caturra Lavado (Pergamino). Notas a chocolate y frutos rojos."
-                          class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"></textarea>
-            </div>
-
-            <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2.5 rounded-lg transition">
-                Guardar Lote
-            </button>
-        </form>
-    </div>
+                <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2.5 rounded-lg transition">
+                    Guardar Lote
+                </button>
+            </form>
+        </div>
+    @endcan
 
     {{-- Panel Derecho: Tabla de Trazabilidad --}}
-    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+    <div class="{{ auth()->user()->can('gestionar-lotes') ? 'lg:col-span-2' : 'lg:col-span-3' }} bg-white p-6 rounded-xl shadow-sm border border-stone-200">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-bold text-stone-800">Trazabilidad de Lotes (Orden FIFO para Tueste)</h2>
             <span class="text-xs px-2.5 py-1 rounded-full bg-stone-100 text-stone-600">

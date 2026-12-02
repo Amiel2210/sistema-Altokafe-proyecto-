@@ -19,12 +19,19 @@ class Movimiento extends Model
         'id_tipo_movimiento',
         'id_registro_lote',
         'cantidad',
+        'cantidad_gramos',
+        'cantidad_paquetes',
+        'gramaje_paquete',
         'motivo_observacion',
+        'destino_despacho',
     ];
 
     protected $casts = [
         'fecha_hora' => 'datetime',
         'cantidad' => 'decimal:2',
+        'cantidad_gramos' => 'integer',
+        'cantidad_paquetes' => 'integer',
+        'gramaje_paquete' => 'integer',
     ];
 
     public function inventario(): BelongsTo
