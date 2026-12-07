@@ -11,7 +11,18 @@ class Catador extends Model
     protected $primaryKey = 'id_catador';
     public $timestamps = false;
 
-    protected $fillable = ['nombre', 'apellido', 'numero_movil', 'direccion', 'certificacion_grado'];
+    protected $fillable = [
+        'nombre',
+        'apellido',
+        'numero_movil',
+        'direccion',
+        'certificacion_grado',
+    ];
+
+    public function getNombreCompletoAttribute(): string
+    {
+        return trim("{$this->nombre} {$this->apellido}");
+    }
 
     public function lotes(): HasMany
     {

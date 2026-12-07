@@ -7,9 +7,9 @@ use Illuminate\Foundation\Http\FormRequest;
 class StoreLoteRequest extends FormRequest
 {
     public function authorize(): bool
-    {
-        return true;
-    }
+{
+    return true;
+}
 
     public function rules(): array
     {

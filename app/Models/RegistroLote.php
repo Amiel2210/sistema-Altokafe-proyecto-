@@ -14,25 +14,37 @@ class RegistroLote extends Model
 
     protected $fillable = [
         'codigo_lote',
+        'nombre_cafe',
         'variedad',
         'tipo_proceso',
+        'altitud',
+        'estado_entrega',
         'porcentaje_humedad',
         'perfil_tostado',
         'id_proveedor',
         'id_catador',
+        'fecha_registro',
         'puntaje',
         'estado_catacion',
+        'precio_compra',
+        'precio_por_kg',
         'observaciones',
         'notas_sensoriales',
+        'nota_aroma',
+        'nota_acidez_dulzor',
+        'nota_cuerpo',
+        'nota_retrogusto_balance',
+        'atributos_rueda',
         'peso_inicial_gramos',
     ];
 
     protected $casts = [
         'fecha_registro' => 'datetime',
-        'puntaje' => 'decimal:2',
-        'porcentaje_humedad' => 'decimal:2',
         'estado_catacion' => 'boolean',
-        'peso_inicial_gramos' => 'integer',
+        'atributos_rueda' => 'array',
+        'puntaje' => 'decimal:2',
+        'precio_compra' => 'decimal:2',
+        'precio_por_kg' => 'decimal:2',
     ];
 
     public function proveedor(): BelongsTo
@@ -45,18 +57,13 @@ class RegistroLote extends Model
         return $this->belongsTo(Catador::class, 'id_catador', 'id_catador');
     }
 
-    public function movimientos(): HasMany
+    public function inventarios(): HasMany
     {
-        return $this->hasMany(Movimiento::class, 'id_registro_lote', 'id_registro_lote');
+        return $this->hasMany(Inventario::class, 'id_registro_lote', 'id_registro_lote');
     }
 
     public function transformaciones(): HasMany
     {
         return $this->hasMany(TransformacionCafe::class, 'id_registro_lote', 'id_registro_lote');
-    }
-
-    public function inventarios(): HasMany
-    {
-        return $this->hasMany(Inventario::class, 'id_registro_lote', 'id_registro_lote');
     }
 }

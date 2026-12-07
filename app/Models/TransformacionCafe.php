@@ -26,13 +26,11 @@ class TransformacionCafe extends Model
         'fecha_proceso',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'alerta_merma' => 'boolean',
-            'fecha_proceso' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'alerta_merma' => 'boolean',
+        'porcentaje_merma' => 'decimal:2',
+        'fecha_proceso' => 'datetime',
+    ];
 
     public function lote(): BelongsTo
     {
@@ -42,33 +40,5 @@ class TransformacionCafe extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'id_usuario', 'id_usuario');
-    }
-
-    /**
-     * Evalúa si la merma está dentro de los rangos de especialidad de Altokafe:
-     * - Pilado (Pergamino -> Verde): 15.00% a 21.00%
-     * - Tueste Medio (Verde -> Tostado): 15.00% a 16.00%
-     */
-    public static function evaluarMerma(string $etapa, int $entradaGramos, int $salidaGramos): array
-    {
-        $mermaGramos = max(0, $entradaGramos - $salidaGramos);
-        $porcentaje = $entradaGramos > 0 ? round(($mermaGramos / $entradaGramos) * 100, 2) : 0;
-
-        [$min, $max] = $etapa === 'Pilado' ? [15.00, 21.00] : [15.00, 16.00];
-
-        $fueraDeRango = $porcentaje < $min || $porcentaje > $max;
-        $mensaje = null;
-
-        if ($fueraDeRango) {
-            $tipoDesvio = $porcentaje < $min ? 'inferior al mínimo' : 'superior al máximo';
-            $mensaje = "ALERTA DE MERMA ({$etapa}): {$porcentaje}% es {$tipoDesvio} permitido ({$min}% - {$max}%).";
-        }
-
-        return [
-            'merma_gramos'     => $mermaGramos,
-            'porcentaje_merma' => $porcentaje,
-            'alerta_merma'     => $fueraDeRango,
-            'mensaje_alerta'   => $mensaje,
-        ];
     }
 }

@@ -27,7 +27,7 @@ class LoteApiController extends Controller
         $datos['usuario_id'] = $request->user()->id;
         $estadoCatacion = false;
 
-        // R7, R8, R10: Solo se marca catado si hay catador certificado y puntaje
+        //  Solo se marca catado si hay catador certificado y puntaje
         if (!empty($datos['puntaje'])) {
             if (empty($datos['id_catador'])) {
                 throw ValidationException::withMessages([

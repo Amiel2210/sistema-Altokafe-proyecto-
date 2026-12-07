@@ -1,4 +1,4 @@
-# Sistema Altokafe - Inventario y Trazabilidad de Caf� de Especialidad
+# Sistema Altokafe - Inventario y Trazabilidad de Cafe de Especialidad
 
 ## Rutas del Sistema (Middleware auth / guest / api)
 

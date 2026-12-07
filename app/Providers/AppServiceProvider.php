@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Usuario;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,16 +15,23 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Gate::define('es-admin', function (Usuario $usuario) {
-            return $usuario->rol === 'Admin';
-        });
+        Paginator::useTailwind();
 
-        Gate::define('acceso-tostador', function (Usuario $usuario) {
-            return in_array($usuario->rol, ['Admin', 'Tostador']);
-        });
+        $obtenerRol = fn ($user): string => strtolower(trim((string) ($user->rol ?? '')));
 
-        Gate::define('acceso-barista', function (Usuario $usuario) {
-            return in_array($usuario->rol, ['Admin', 'Barista']);
-        });
+        $esAdmin = fn ($user): bool => in_array($obtenerRol($user), ['admin', 'administrador'], true);
+
+        // Gates exclusivos de Administrador (Tostador y Barista reciben 403)
+        Gate::define('es-admin', $esAdmin);
+        Gate::define('solo-admin', $esAdmin);
+
+        // Gate para Tostador (Admin y Tostador entran; Barista recibe 403)
+        Gate::define('acceso-tostador', fn ($user): bool => $esAdmin($user) || $obtenerRol($user) === 'tostador');
+
+        // Gate para Barista (Admin y Barista entran; Tostador recibe 403)
+        Gate::define('acceso-barista', fn ($user): bool => $esAdmin($user) || $obtenerRol($user) === 'barista');
+
+        // Gate para operar movimientos de stock
+        Gate::define('operar-movimientos', fn ($user): bool => in_array($obtenerRol($user), ['admin', 'administrador', 'tostador', 'barista'], true));
     }
 }

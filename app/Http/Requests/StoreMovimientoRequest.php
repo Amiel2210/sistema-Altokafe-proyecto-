@@ -4,24 +4,32 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreMovimientoRequest extends FormRequest
+class StoreMovimientoApiRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true;
     }
 
     public function rules(): array
     {
         return [
-            'registro_lote_id'   => ['required', 'integer', 'exists:registro_lotes,id'],
-            'almacen_id'         => ['required', 'integer', 'exists:almacenes,id'],
-            'tipo_movimiento_id' => ['required', 'integer', 'exists:tipo_movimientos,id'],
-            'cantidad'           => ['required', 'numeric', 'min:0.01'],
-            'subtipo'            => ['nullable', 'in:entrada,consumo,merma'],
-            'area_destino'       => ['required_if:subtipo,consumo', 'nullable', 'string', 'max:100'],
-            'motivo'             => ['required_if:subtipo,merma', 'nullable', 'string', 'max:255'],
-            'observacion'        => ['nullable', 'string', 'max:500'],
+            'id_inventario' => ['required', 'integer', 'exists:inventarios,id_inventario'],
+            'tipo' => ['required', 'in:entrada,salida'],
+            'cantidad_kg' => ['required', 'numeric', 'min:0.1'],
+            'motivo' => ['required', 'string', 'max:255'],
+            'id_almacen' => ['nullable', 'integer', 'exists:almacenes,id_almacen'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'id_inventario.required' => 'El identificador del producto en inventario es obligatorio.',
+            'id_inventario.exists' => 'El producto indicado no existe.',
+            'tipo.in' => 'El tipo de movimiento debe ser entrada o salida.',
+            'cantidad_kg.min' => 'La cantidad debe ser mayor o igual a 0.1 kg.',
+            'motivo.required' => 'El motivo del movimiento es obligatorio.',
         ];
     }
 }

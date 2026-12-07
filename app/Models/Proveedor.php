@@ -11,7 +11,12 @@ class Proveedor extends Model
     protected $primaryKey = 'id_proveedor';
     public $timestamps = false;
 
-    protected $fillable = ['nombre_finca', 'contacto', 'telefono', 'ubicacion'];
+    protected $fillable = [
+        'nombre_finca',
+        'telefono',
+        'ubicacion',
+        'altitud',
+    ];
 
     public function lotes(): HasMany
     {

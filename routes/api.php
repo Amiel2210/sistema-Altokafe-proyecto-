@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\InventarioApiController;
 use App\Http\Controllers\Api\LoteApiController;
 use App\Http\Controllers\Api\MovimientoApiController;
 use App\Models\Usuario;
@@ -27,4 +28,9 @@ Route::post('/login', function (Request $request) {
 Route::middleware('auth:sanctum')->name('api.')->group(function () {
     Route::apiResource('lotes', LoteApiController::class)->only(['index', 'store', 'show']);
     Route::apiResource('movimientos', MovimientoApiController::class)->only(['index', 'store']);
+
+    // Nuevos endpoints con FormRequest, Resource y Service sin stock negativo
+    Route::get('inventario', [InventarioApiController::class, 'index']);
+    Route::get('inventario/{id}', [InventarioApiController::class, 'show']);
+    Route::post('inventario/movimiento', [InventarioApiController::class, 'registrarMovimiento']);
 });

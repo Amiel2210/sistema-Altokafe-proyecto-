@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Movimiento extends Model
 {
@@ -13,6 +12,7 @@ class Movimiento extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'fecha_hora',
         'id_inventario',
         'id_almacen',
         'id_usuario',
@@ -24,14 +24,13 @@ class Movimiento extends Model
         'gramaje_paquete',
         'motivo_observacion',
         'destino_despacho',
+        'tipo_destino',
+        'detalle_destino',
     ];
 
     protected $casts = [
         'fecha_hora' => 'datetime',
         'cantidad' => 'decimal:2',
-        'cantidad_gramos' => 'integer',
-        'cantidad_paquetes' => 'integer',
-        'gramaje_paquete' => 'integer',
     ];
 
     public function inventario(): BelongsTo
@@ -57,10 +56,5 @@ class Movimiento extends Model
     public function lote(): BelongsTo
     {
         return $this->belongsTo(RegistroLote::class, 'id_registro_lote', 'id_registro_lote');
-    }
-
-    public function merma(): HasOne
-    {
-        return $this->hasOne(Merma::class, 'id_movimiento', 'id_movimiento');
     }
 }
