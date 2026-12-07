@@ -3,32 +3,28 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ControlStock extends Model
 {
     protected $table = 'control_stock';
+    protected $primaryKey = 'id_control';
 
     protected $fillable = [
-        'registro_lote_id',
-        'almacen_id',
+        'id_inventario',
         'stock_minimo',
         'stock_maximo',
-        'punto_reorden',
+        'nivel_alerta',
+        'estado',
+        'observacion',
     ];
 
-    public function lote(): BelongsTo
-    {
-        return $this->belongsTo(RegistroLote::class, 'registro_lote_id');
-    }
+    protected $casts = [
+        'stock_minimo' => 'decimal:2',
+        'stock_maximo' => 'decimal:2',
+    ];
 
-    public function almacen(): BelongsTo
+    public function inventario()
     {
-        return $this->belongsTo(Almacen::class, 'almacen_id');
-    }
-
-    public function requiereReposicion(float $cantidadActual): bool
-    {
-        return $cantidadActual <= (float) ($this->punto_reorden ?? $this->stock_minimo ?? 0);
+        return $this->belongsTo(Inventario::class, 'id_inventario', 'id_inventario');
     }
 }
